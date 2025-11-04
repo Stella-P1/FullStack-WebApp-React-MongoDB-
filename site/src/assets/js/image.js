@@ -102,7 +102,7 @@ function displayImage(image, code = null) {
 
     }
 
-    if (image.immediateDelete && image.views >= image.maxViews) {
+    if (image.maxViews !== null && image.immediateDelete && image.views >= image.maxViews) {
         const editForm = document.getElementById("edit-form");
         const message = document.createElement("p");
         message.innerText = "Cette image est marquée pour suppression et ne peut pas être modifiée.";

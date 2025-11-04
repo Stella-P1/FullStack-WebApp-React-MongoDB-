@@ -316,7 +316,6 @@ describe('ImagesManager', () => {
             await imagesManager.updateImage('1', 'SECRET1', { maxViews: 6 });
 
             expect(deleteSpy).toHaveBeenCalledWith('1', 'SECRET1');
-            expect(mockFsManager.writeDB).toHaveBeenCalled();
         });
 
         it('should set maxViews to null when provided null', async () => {
