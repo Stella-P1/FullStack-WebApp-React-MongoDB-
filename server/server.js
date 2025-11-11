@@ -40,7 +40,12 @@ class Server {
         const swaggerSpec = swaggerJSDoc(swaggerOptions);
 
         this.app = express();
-        // TODO : Ajouter les bons middlewares pour accepter les requêtes de plusieurs origines
+        this.app.use((req, res, next) => {
+            res.setHeader('Access-Control-Allow-Origin', '*');
+            res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PATCH, DELETE');
+            res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+            next();
+        });
         
         const maxImageFileSize = 1048576;
         this.app.use(fileUpload({ limits: { fileSize: maxImageFileSize }, abortOnLimit: true }));
@@ -53,11 +58,11 @@ class Server {
         const fsManager = new FileSystemManager(imagesDir, dbFile);
         const imagesManager = new ImagesManager(fsManager);
         const imagesRouter = new ImagesRouter(imagesManager);
-        // TODO : Configurer le routeur au bon préfixe
+        this.app.use('/images',imagesRouter.router);
 
         const adminManager = new AdminManager(fsManager);
         const adminRouter = new AdminRouter(adminManager);
-        // TODO : Configurer le routeur au bon préfixe
+        this.app.use('/admin', adminRouter.router);
 
         this.app.use('/api', swaggerUI.serve, swaggerUI.setup(swaggerSpec, { explorer: true }));
         this.app.get('/api-docs.json', (req, res) => {

@@ -18,66 +18,107 @@ class ImagesManager {
         });
     }
 
-    /**
-     * TODO : Récupérer les métadonnées d'une image, le code secret est requis si l'image est privée
-     * @param {string} id - Identifiant de l'image
-     * @param {string|null} code - Code secret pour acceder à l'image privée (optionnel)
-     * @returns {Object} - Métadonnées de l'image sans le code secret ou une erreur 403/404 si l'accès n'est pas valide
-     */
+
     async getImageById(id, code = null) {
-        return {};
+        const images = await this.fsManager.readDB();
+        const img = images.find(i => i.id === id);
+        if (!img) {
+            return { error: HTTP_STATUS.NOT_FOUND };
+        }
+        if (img.status === 'private' && img.secretCode !== code) {
+            return { error: HTTP_STATUS.FORBIDDEN };
+        }
+        img.views += 1;
+        await this.fsManager.writeDB(images);
+        const { secretCode, ...publicData } = img;
+        return publicData;
     }
 
-    /**
-     * TODO : Récupérer le chemin du fichier de l'image, le code secret est requis si l'image est privée
-     * TODO : Gérer le cas où le nombre maximum de vues est atteint : rendre l'image privée ou la marquer pour suppression après l'envoi au client
-     * @param {string} id - Identifiant de l'image
-     * @param {string|null} code - Code secret pour acceder à l'image privée (optionnel)
-     * @returns {{filePath: string, deleteAfterSend?: boolean, deletionCode?: string}|{error: number}} - Chemin du fichier image accompagné d'un flag de suppression si nécessaire, ou une erreur 403/404 si l'accès n'est pas valide
-     */
     async getImageFileById(id, code = null) {
         const images = await this.fsManager.readDB();
         const img = images.find(i => i.id === id);
         if (!img) return { error: HTTP_STATUS.NOT_FOUND };
-        // TODO
-        return { filePath: '', deleteAfterSend: false, deletionCode: null };
+        if (img.status === 'private' && img.secretCode !== code){
+            return { error: HTTP_STATUS.FORBIDDEN};
+        }
+        const filePath = Path.join(this.fsManager.imagesDir, img.filename);
+        if (img.maxViews !== null && img.views >= img.maxViews){
+            if (img.immediateDelete){
+                return {filePath, deleteAfterSend:true,deletionCode:img.secretCode};
+            } else {
+                img.status = 'private';
+                img.maxViews = null;
+                await this.fsManager.writeDB(images);
+            }
+        }
+        return { filePath, deleteAfterSend: false, deletionCode: null };
     }
 
-    /**
-     * TODO : Créer une nouvelle image avec les métadonnées fournies et la sauvegarder
-     * TODO : Sauvegarder le fichier image également
-     * @param {{title: string, image: File, status: 'public'|'private', maxViews: number, immediateDelete: 'true'|'false'}} data - Métadonnées de la nouvelle image
-     * @returns {Object} - Métadonnées de l'image créée avec le code secret
-     */
+
     async createImage({ title, image, status, maxViews, immediateDelete }) {
         // ------- SOLUTION -------
         const id = randomUUID();
         const filename = `${id}_${image.name}`;
         /* eslint-disable-next-line no-magic-numbers */
         const secretCode = Array.from({ length: 6 }, () => Math.random().toString(36)[2]).join('').toUpperCase();
-        return {};
+        await this.fsManager.saveImageFile(image, filename);
+        const newImage = {id, title, filename, secretCode, status, createdAt: new Date().toISOString(), views:0,
+             maxViews:maxViews||null, immediateDelete:immediateDelete===true||immediateDelete==='true'};
+        const images = await this.fsManager.readDB();
+        images.push(newImage);
+        await this.fsManager.writeDB(images);
+        return newImage;
     }
 
-    /**
-     * TODO : Mettre à jour les métadonnées d'une image existante, le code secret est toujours requis
-     * TODO : Gérer le cas où le nombre maximum de vues est atteint après la mise à jour : rendre l'image privée ou la supprimer
-     * @param {string} id - Identifiant de l'image
-     * @param {string} code - Code secret pour modifier l'image
-     * @param {{title?: string, status?: 'public'|'private', maxViews?: number, immediateDelete?: boolean}} data - Données à modifier (tous les champs sont optionnels)
-     * @returns {Object|{error: number}} - Métadonnées de l'image mise à jour ou une erreur 403/404 si l'accès n'est pas valide
-     */
     async updateImage(id, code, { title, status, maxViews, immediateDelete }) {
-        return {};
+        const images = await this.fsManager.readDB();
+        const img = images.find(i=>i.id===id);
+        if (!img){
+            return {error:HTTP_STATUS.NOT_FOUND};
+        }
+        if (img.secretCode !== code){
+            return {error:HTTP_STATUS.FORBIDDEN};
+        }
+        if (title !== undefined){
+             img.title = title;}
+        if (status !== undefined){
+            img.status = status;
+        }
+        if (maxViews !== undefined){
+            img.maxViews = maxViews;
+        }
+        if (immediateDelete !== undefined){
+            img.immediateDelete = immediateDelete;
+        }
+        if (img.maxViews !== null && img.views >= img.maxViews){
+            if (img.immediateDelete){
+                await this.deleteImage(id, code);
+                return {error:HTTP_STATUS.NOT_FOUND};
+            }
+            else {
+                img.status = 'private';
+                img.maxViews = null;
+            }
+        }
+        await this.fsManager.writeDB(images);
+        const {secretCode, ...publicData} = img;
+        return publicData;
     }
 
-    /**
-     * TODO : Supprimer une image existante, le code secret est toujours requis
-     * @param {string} id - Identifiant de l'image
-     * @param {string} code - Code secret pour supprimer l'image
-     * @returns {{success: boolean}|{error: number}} - Succès ou erreur 403/404 si l'accès n'est pas valide
-     */
+
     async deleteImage(id, code) {
-        return { success: true };
+        const images = await this.fsManager.readDB();
+        const img = images.find(i=>i.id===id);
+        if (!img){
+            return {error:HTTP_STATUS.NOT_FOUND};
+        }
+        if (img.secretCode !== code){
+            return {error:HTTP_STATUS.FORBIDDEN};
+        }
+        await this.fsManager.deleteImageFile(img.filename);
+        images.splice(images.findIndex(i=>i.id === id), 1);
+        await this.fsManager.writeDB(images);
+        return {success : true};
     }
 }
 
