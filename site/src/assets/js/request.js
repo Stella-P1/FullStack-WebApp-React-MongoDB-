@@ -22,7 +22,10 @@ async function getImageById(id, code = null) {
     const response = await fetch(url);
 
     // TODO : Retourne les informations de l'image, ou retourne null si le code étais mauvais et que l'image était privée
-    return null;
+    if (response.status === HTTP_STATUS.FORBIDDEN || response.status === HTTP_STATUS.UNAUTHORIZED) {
+        return null; 
+    }
+    return handleFetchError(response);
 }
 
 /**
@@ -32,7 +35,13 @@ async function getImageById(id, code = null) {
  */
 async function publishImage(formData) {
     // TODO : Publier l'image et retourner le code secret
-    return '';
+     const response = await fetch(`${SERVER_URL}/images`, {
+        method: 'POST',
+        body: formData
+    });
+    
+    const data = await handleFetchError(response);
+    return data.secretCode;
 }
 
 /**
@@ -44,7 +53,15 @@ async function publishImage(formData) {
  */
 async function updateImage(id, code, data) {
     // TODO : Modifier l'image et retourner l'image mise à jour
-    return {};
+    const response = await fetch(`${SERVER_URL}/images/${id}?code=${code}`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    });
+    
+    return handleFetchError(response);
 }
 
 /**
@@ -55,7 +72,11 @@ async function updateImage(id, code, data) {
  */
 async function deleteImage(id, code) {
     // TODO : Supprime l'image et retourner l'image mise à jour
-    return {};
+    const response = await fetch(`${SERVER_URL}/images/${id}?code=${code}`, {
+        method: 'DELETE'
+    });
+    
+    return handleFetchError(response);
 }
 
 /**
@@ -64,7 +85,11 @@ async function deleteImage(id, code) {
  */
 async function resetAllImages() {
     // TODO : Réinitialise toutes les images et retourne le message du serveur
-    return {};
+    const response = await fetch(`${SERVER_URL}/admin/reset`, {
+        method: 'POST'
+    });
+    
+    return handleFetchError(response);
 }
 
 /**

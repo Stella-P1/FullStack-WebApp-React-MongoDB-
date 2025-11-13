@@ -1,20 +1,13 @@
-import { getImageUrl } from './request.js';
+import { getAllImages, getImageUrl } from './request.js';
 
 /**
  * TODO : Charger les images et les afficher dans la page.
  * En cas d'erreur, afficher le message d'erreur.
  */
 async function onLoad() {
-
     try {
-        const todoImages = [{
-            id: 1,
-            title: "Exemple d'image",
-            status: "public",
-            views: 10,
-            maxViews: 100
-        }];
-        displayImages(todoImages);
+        const images = await getAllImages();
+        displayImages(images);
     } catch (error) {
         displayError(error.message);
     }
@@ -57,6 +50,8 @@ function buildImageElement(image) {
     const a = document.createElement("a");
     // TODO : Mettre le lien vers la page de l'image en format /image?id=ID_DE_L_IMAGE
 
+    a.href = `/image?id=${image.id}`;
+
     const preview = document.createElement("div");
     preview.className = "image-preview";
     if (image.status === "public") {
@@ -79,7 +74,7 @@ function buildImageElement(image) {
     visDiv.className = "image-text";
     const visStatus = document.createElement('span');
     // TODO : Mettre le texte de la visibilité en fonction du statut de l'image
-    visStatus.textContent = image.status;
+    visStatus.textContent = image.status === "public" ? "Publique" : "Privée";
     visDiv.append(document.createTextNode('Visibilité :'), visStatus);
     a.appendChild(visDiv);
 
@@ -90,7 +85,9 @@ function buildImageElement(image) {
     const iconDiv = document.createElement("div");
     iconDiv.className = "view-icon";
     // TODO : Mettre le nombre de vues et le nombre maximum de vues si défini en format "vues / maxVues" ou "vues" sinon
-    const viewsText = document.createTextNode(`todo/2`);
+    const viewsText = document.createTextNode(
+        image.maxViews ? `${image.views} / ${image.maxViews}` : `${image.views}`
+    );
     countDiv.append(iconDiv, viewsText);
     viewDiv.appendChild(countDiv);
     a.appendChild(viewDiv);

@@ -18,6 +18,9 @@ function onLoad() {
 
         if (isPrivate) {
             // TODO : désactiver l'option de mise en privée pour une image privée et forcer la suppression immédiate
+            privateAction.required = false;
+            privateAction.disabled = true;
+            deleteAction.checked = true;
         } else {
             privateAction.required = enabled;
             privateAction.disabled = !enabled;
@@ -48,7 +51,8 @@ async function onSubmit(event) {
 
     // TODO : envoyer une demande de publication d'une nouvelle image
     try {
-        displaySecretCode('todo12');
+        const secretCode = await publishImage(postData);
+        displaySecretCode(secretCode);
     } catch (error) {
         displayError(error.message);
     }

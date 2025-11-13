@@ -1,4 +1,4 @@
-import { getImageUrl } from './request.js';
+import { getImageById, getImageUrl, updateImage, deleteImage } from './request.js';
 
 let id = 0;
 
@@ -20,13 +20,8 @@ async function onLoad() {
  */
 async function loadImage(id, code) {
     try {
-        const image = {
-            id: 1,
-            title: "Exemple d'image",
-            status: "public",
-            views: 10,
-            maxViews: 100
-        };
+        const image = await getImageById(id, code);
+        
         if (image) {
             displayImage(image, code);
         } else {
@@ -36,6 +31,7 @@ async function loadImage(id, code) {
         displayError(error.message);
     }
 }
+
 
 async function onPrivateSubmit(event) {
     event.preventDefault();
@@ -99,7 +95,7 @@ function displayImage(image, code = null) {
     if (image.status === "private") {
         document.body.classList.add("no-codeinput");
         // TODO : rendre le champ de code non requis si l'image est privée
-
+        document.getElementById("edit-code").required = false;
     }
 
     if (image.maxViews !== null && image.immediateDelete && image.views >= image.maxViews) {
@@ -125,7 +121,7 @@ async function onEditSubmit(event, image, code = null) {
         const button = event.submitter;
         if (button && button.id === "delete-button") {
             // TODO : envoyer une demande de suppression de l'image
-
+            await deleteImage(id, code);
             displayInfo("L'image a été supprimée avec succès");
             return;
         }
@@ -137,7 +133,7 @@ async function onEditSubmit(event, image, code = null) {
         const maxViews = data.get("max-views");
         if (maxViews && maxViews.length > 0) {
             // TODO : configurer à null si la valeur est 0 ou à la valeur numérique sinon
-            updateContent.maxViews = -1;
+            updateContent.maxViews = maxViews === "0" ? null : parseInt(maxViews);
         }
         const visibility = data.get("visibility");
         if (visibility) {
@@ -152,7 +148,7 @@ async function onEditSubmit(event, image, code = null) {
         }
 
         // TODO : envoyer une demande de mise à jour de l'image avec les nouvelles informations
-
+        await updateImage(id, code, updateContent);
         displayInfo("L'image a été modifiée avec succès");
     } catch (error) {
         displayError(error.message);
