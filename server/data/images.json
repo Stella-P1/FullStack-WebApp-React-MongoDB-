@@ -6,7 +6,7 @@
         "secretCode": "TB61ZK",
         "status": "public",
         "createdAt": "2025-10-27T12:02:42.432Z",
-        "views": 6,
+        "views": 9,
         "maxViews": null,
         "immediateDelete": false
     },
@@ -15,10 +15,10 @@
         "title": "Chat",
         "filename": "508e7cd5-8f48-4176-9a5d-6562b67b6ddf_cat.jpg",
         "secretCode": "M52VUJ",
-        "status": "public",
+        "status": "private",
         "createdAt": "2025-10-27T12:03:04.400Z",
-        "views": 2,
-        "maxViews": 8,
+        "views": 8,
+        "maxViews": null,
         "immediateDelete": false
     },
     {
@@ -31,5 +31,27 @@
         "views": 2,
         "maxViews": 10,
         "immediateDelete": true
+    },
+    {
+        "id": "d3b1ba65-c702-41a2-9ee6-8d2d010e4035",
+        "title": "scsd",
+        "filename": "d3b1ba65-c702-41a2-9ee6-8d2d010e4035_aloe vera.webp",
+        "secretCode": "JFOUH3",
+        "status": "public",
+        "createdAt": "2025-11-13T23:17:53.323Z",
+        "views": 1,
+        "maxViews": null,
+        "immediateDelete": false
+    },
+    {
+        "id": "3b5b75bf-a4b4-43b7-8e1f-a838582b3370",
+        "title": "m nnnbj",
+        "filename": "3b5b75bf-a4b4-43b7-8e1f-a838582b3370_plante 2.avif",
+        "secretCode": "XSGT5Z",
+        "status": "private",
+        "createdAt": "2025-11-13T23:18:29.161Z",
+        "views": 4,
+        "maxViews": null,
+        "immediateDelete": false
     }
 ]

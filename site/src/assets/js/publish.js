@@ -1,3 +1,5 @@
+import { publishImage } from './request.js';
+
 function onLoad() {
     const form = document.getElementById("publish-form");
     const hasMax = document.getElementById("has-max");
