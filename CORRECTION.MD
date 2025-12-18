@@ -3,6 +3,7 @@
 Vous serez corrigés sur le respect des exigences fonctionnelles de l’énoncé ainsi que la qualité du JavaScript.
 
 Important :
+
 - Lisez **attentivement** l'énoncé, le code fourni et les commentaires dans le code.
 - Utilisez les outils de développement de votre navigateur web pour vous aider à déboguer votre code JS (raccourci <kbd>F12</kbd>).
 - Utilisez les méthodes des tableaux JS (`map`, `filter`, `find`, `reduce`, etc.) au lieu des boucles `for` classiques.
@@ -16,21 +17,41 @@ Important :
 
 | **Exigences**                                                       | **Note** | **Points** |
 | ------------------------------------------------------------------- | :------: | :--------: |
-| Complétion du fichier `server.js`                                   |     0    |      1     |
-| Création d'images avec le gestionnaire d'images                     |     0    |      2     |
-| Accès aux images avec le gestionnaire d'images                      |     0    |      2     |
-| Modification et suppression d'images avec le gestionnaire d'images  |     0    |      2     |
-| Réinitialisation des images avec le gestionnaire administrateur     |     0    |      1     |
-| Comportement attendu lorsque le maximum de vues est atteint         |     0    |      2     |
-| Implémentation des routes HTTP et respect de la sémantique HTTP     |     0    |      4     |
-| Complétion du fichier `request.js` et bon fonctionement du site web |     0    |      2     |
-| Définition et description adéquates de la documentation Swagger     |     0    |      2     |
-| Qualité et clarté du code                                           |     0    |      2     |
-| Pénalité en cas de mauvaise remise ou fichiers non-voulu            |     0    |     -2     |
-| Bonus                                                               |     0    |      1     |
-| **Total**                                                           |   **0**  |   **20**   |
+| Complétion du fichier `server.js`                                   |    1     |     1      |
+| Création d'images avec le gestionnaire d'images                     |    2     |     2      |
+| Accès aux images avec le gestionnaire d'images                      |    2     |     2      |
+| Modification et suppression d'images avec le gestionnaire d'images  |    2     |     2      |
+| Réinitialisation des images avec le gestionnaire administrateur     |    1     |     1      |
+| Comportement attendu lorsque le maximum de vues est atteint         |    2     |     2      |
+| Implémentation des routes HTTP et respect de la sémantique HTTP     |    3     |     4      |
+| Complétion du fichier `request.js` et bon fonctionement du site web |    2     |     2      |
+| Définition et description adéquates de la documentation Swagger     |    2     |     2      |
+| Qualité et clarté du code                                           |    0     |     2      |
+| Pénalité en cas de mauvaise remise ou fichiers non-voulu            |    0     |     -2     |
+| Bonus                                                               |    0     |     1      |
+| **Total**                                                           |  **17**  |   **20**   |
 
 **Note** : La note maximale pour ce travail ne peut pas dépasser 20/20.
+
+---
+
+## Commentaires
+
+- Complétion du fichier `server.js`: OK
+- Création d'images avec le gestionnaire d'images: OK
+- Accès aux images avec le gestionnaire d'images: OK
+- Modification et suppression d'images avec le gestionnaire d'images: OK
+- Réinitialisation des images avec le gestionnaire administrateur: OK
+- Comportement attendu lorsque le maximum de vues est atteint: OK
+- Implémentation des routes HTTP et respect de la sémantique HTTP:
+  - Utilisation de POST au lieu de DELETE pour la route de réinitialisation dans request.js (ligne 87) -1.0
+- Complétion du fichier `request.js` et bon fonctionement du site web: OK
+- Définition et description adéquates de la documentation Swagger: OK
+- Qualité et clarté du code:
+  - 109 erreurs ESLint dans le serveur: espacement manquant, formatage d'objets, arrow functions, blocks, etc. (qualité abusive) -2
+  - 0 erreur ESLint dans le site
+- Pénalité en cas de mauvaise remise ou fichiers non-voulu: OK
+- Bonus: Non obtenu
 
 ## Utilisation de systèmes d'intelligence artificielle générative (SIAG)
 
